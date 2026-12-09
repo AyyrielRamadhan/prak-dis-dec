@@ -39,7 +39,7 @@ Selamat datang di repository praktikum mata kuliah Sistem Terdistribusi dan Terd
 |   07   | Cloud Computing                                     | ✅ Selesai | [Link Repository](https://github.com/AyyrielRamadhan/prak-dis-dec/tree/main/07) |
 |   08   | Arsitektur Microservices untuk Sistem Terdistribusi | ✅ Selesai | [Link Repository](https://github.com/AyyrielRamadhan/prak-dis-dec/tree/main/08) |
 |   09   | Arsitektur Microservices: GraphQL dan gRPC          | ✅ Selesai | [Link Repository](https://github.com/AyyrielRamadhan/prak-dis-dec/tree/main/09) |
-|   10   | -                                                   |  ⬜ Belum  | -                                                                               |
+|   10   | Data Terdistribusi                                  | ✅ Selesai | [Link Repository](https://github.com/AyyrielRamadhan/prak-dis-dec/tree/main/10) |
 |   11   | -                                                   |  ⬜ Belum  | -                                                                               |
 |   12   | -                                                   |  ⬜ Belum  | -                                                                               |
 |   13   | -                                                   |  ⬜ Belum  | -                                                                               |
@@ -60,7 +60,7 @@ prak-dis-dec/
 ├── 07/                  # ✅ Laporan & Kode Praktikum Minggu ke-7 (Cloud Computing)
 ├── 08/                  # ✅ Laporan & Kode Praktikum Minggu ke-8 (Arsitektur Microservices)
 ├── 09/                  # ✅ Laporan & Kode Praktikum Minggu ke-9 (GraphQL dan gRPC)
-├── 10/                  # ⬜ Laporan & Kode Praktikum Minggu ke-10
+├── 10/                  # ✅ Laporan & Kode Praktikum Minggu ke-10 (Data Terdistribusi)
 ├── 11/                  # ⬜ Laporan & Kode Praktikum Minggu ke-11
 ├── 12/                  # ⬜ Laporan & Kode Praktikum Minggu ke-12
 ├── 13/                  # ⬜ Laporan & Kode Praktikum Minggu ke-13
