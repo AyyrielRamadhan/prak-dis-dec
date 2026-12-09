@@ -414,6 +414,10 @@ yugabyted stop --base_dir=${HOME}/var/node1
 
 ## 📜 Tugas
 
+Link Sertifikasi dapat di akses pada
+
+github: https://github.com/AyyrielRamadhan/sertifikasi
+
 ---
 
 ## 📝 Kesimpulan
