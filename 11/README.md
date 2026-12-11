@@ -343,7 +343,7 @@ pengiriman berhasil:
 
 ### Tugas 3
 
-#### 1. Jelaskan beberapa istilah berikut:
+#### 1. Jelaskan beberapa istilah berikut!
 
 **_DApps_**
 
@@ -385,7 +385,7 @@ Stablecoins merupakan jenis mata uang kripto yang nilainya dipatok (pegged) terh
 
 ---
 
-#### 2. Jika akan membangun DApps di Ethereum, peranti pengembangan apa yang akan di gunakan? Jelaskan mengapa memilih peranti pengembangan tersebut selengkap mungkin.
+#### 2. Jika akan membangun DApps di Ethereum, peranti pengembangan apa yang akan di gunakan? Jelaskan mengapa memilih peranti pengembangan tersebut selengkap mungkin!
 
 #### Pembahasan
 
