@@ -199,6 +199,8 @@ while True:
 
 #### Pembahasan
 
+<p align="justify"><strong>file: simple_chat.py</strong></p>
+
 ```python
 # Mengirim Pesan (di dalam fungsi kirim_pesan)
 while True:
