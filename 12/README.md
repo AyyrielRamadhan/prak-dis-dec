@@ -8,9 +8,23 @@
 
 ## 🎯 Tujuan Praktikum
 
+1. Memahami konsep dasar Peer-to-Peer (P2P) serta peran node yang dapat berfungsi sebagai client sekaligus server.
+2. Membangun komunikasi dua arah antar node menggunakan socket TCP dan threading pada Python.
+3. Memahami cara kerja Distributed Hash Table (DHT) untuk menyimpan dan mencari data pada jaringan P2P.
+4. Memahami struktur metadata file `.torrent` dan cara membacanya menggunakan Python.
+5. Memodifikasi program pembaca metadata torrent agar dapat menerima nama file `.torrent` melalui argumen baris perintah.
+
 ---
 
 ## 📚 Dasar Teori
+
+<p align="justify"><strong>Peer-to-Peer (P2P).</strong> Jaringan P2P adalah arsitektur terdistribusi yang menghubungkan sejumlah node secara langsung tanpa bergantung pada satu server pusat. Setiap node berperan sebagai client sekaligus server sehingga dapat meminta maupun menyediakan layanan atau data kepada node lain. Teknologi ini umum digunakan untuk berbagi file, aplikasi chat, dan game karena tidak memiliki titik kegagalan tunggal pada satu server pusat.</p>
+
+<p align="justify"><strong>Socket TCP dan Multithreading.</strong> Komunikasi antar node pada praktikum ini menggunakan socket TCP (<code>socket.AF_INET</code> dan <code>socket.SOCK_STREAM</code>) yang menyediakan aliran data andal dan berurutan melalui alamat IP dan port. Sisi penerima melakukan <code>bind</code>, <code>listen</code>, dan <code>accept</code>, sedangkan sisi pengirim melakukan <code>connect</code> lalu mengirim data dengan <code>sendall</code> dan menerima data dengan <code>recv</code>. Data teks dikonversi ke byte menggunakan <code>encode('utf-8')</code> sebelum dikirim dan dikembalikan menjadi teks menggunakan <code>decode('utf-8')</code>. Thread daemon digunakan agar proses menerima pesan dapat berjalan bersamaan dengan proses mengetik dan mengirim pesan.</p>
+
+<p align="justify"><strong>Distributed Hash Table (DHT).</strong> DHT adalah struktur data terdistribusi berbentuk tabel pasangan key-value yang tersebar di seluruh node tanpa indeks terpusat. Setiap node dan setiap data dipetakan ke ruang ID yang sama menggunakan fungsi hash, lalu ditempatkan pada ring berdasarkan aturan consistent hashing, yaitu data disimpan pada node pertama yang ID-nya lebih besar atau sama dengan key data. Jika tidak ada node yang memenuhi, pencarian berputar kembali ke node dengan ID terkecil. Mekanisme routing semacam ini membuat setiap node dapat menentukan lokasi data secara langsung tanpa menanyakannya ke semua node, seperti pada sistem Chord dan Kademlia.</p>
+
+<p align="justify"><strong>BitTorrent dan File Torrent.</strong> Torrent adalah teknologi berbagi file P2P yang mendistribusikan file langsung antar peer. File <code>.torrent</code> tidak memuat isi file sebenarnya, melainkan metadata berformat bencoding yang berisi alamat tracker (<code>announce</code>) dan dictionary <code>info</code> yang memuat nama file, ukuran file, ukuran piece, serta kumpulan hash SHA-1 setiap piece. Karena setiap hash piece berukuran 20 byte, jumlah piece dihitung dengan membagi panjang field <code>pieces</code> dengan 20. Nilai <strong>info hash</strong> diperoleh dari hash SHA-1 terhadap bagian <code>info</code> yang di-bencode ulang dan berfungsi sebagai identitas unik torrent di jaringan. Pada Python, pembacaan metadata dilakukan dengan pustaka <code>bcoding</code> dan <code>hashlib</code>, sedangkan <code>sys.argv</code> digunakan untuk mengambil argumen dari baris perintah.</p>
 
 ---
 
@@ -18,7 +32,7 @@
 
 ### 0. Pengantar Teknologi P2P
 
-Teknologi P2P terdiri atas sekumpulan nodes yang terhubung secara langsung tanpa adanya suatu server yang menjadi perantara. Jadi, node bisa berfungsi sebagai client sekaligus berfungsi sebagai server. Beberapa kemungkinan penggunaan teknologi ini adalah sebagai berikut:
+<p align="justify">Teknologi P2P terdiri atas sekumpulan nodes yang terhubung secara langsung tanpa adanya suatu server yang menjadi perantara. Jadi, node bisa berfungsi sebagai client sekaligus berfungsi sebagai server. Beberapa kemungkinan penggunaan teknologi ini adalah sebagai berikut:</p>
 
 1. Berbagai file / file sharing
 2. Aplikasi Chat
@@ -28,7 +42,7 @@ Teknologi P2P terdiri atas sekumpulan nodes yang terhubung secara langsung tanpa
 
 ### 1. Koneksi antar nodes
 
-**simple_chat.py**
+<p align="justify"><strong>simple_chat.py</strong></p>
 
 ```python
 import socket
@@ -88,9 +102,14 @@ if __name__ == "__main__":
     print("\nProgram Selesai.")
 ```
 
-<img src="images/01_File simple chat.png" width="700">
+<p align="center">
+  <img src="images/01_File simple chat.png" width="700" alt="Kode program simple_chat.py">
+</p>
+<p align="center"><em>Gambar 1. Kode program simple_chat.py</em></p>
 
 #### Pembahasan
+
+<p align="justify">Program <code>simple_chat.py</code> membangun komunikasi chat dua arah antar dua node tanpa server perantara dengan memanfaatkan socket TCP dan threading. Fungsi <code>terima_pesan()</code> membuka port lokal pada alamat <code>0.0.0.0</code>, menunggu koneksi peer, lalu membaca dan menampilkan pesan yang masuk, sedangkan fungsi <code>kirim_pesan()</code> terhubung ke IP dan port peer tujuan kemudian mengirim pesan yang diketik pengguna. Penerimaan pesan dijalankan pada thread daemon terpisah agar proses membaca pesan tidak menghalangi pengguna saat mengetik pesan balasan. Dengan struktur ini setiap program dapat menerima dan mengirim pesan sekaligus, sehingga node berperan sebagai client dan server seperti konsep dasar jaringan P2P.</p>
 
 ---
 
@@ -100,43 +119,45 @@ if __name__ == "__main__":
 
 #### Pembahasan
 
-Untuk menjalankan nya dapat menggunakan perintah
-
 ```bash
 python3 simple_chat.py
 ```
 
-Kemudian jalankan pada Terminal 1 dengan Port Lokal 5001 dan Terminal 2 dengan Port Lokal 5002. Setelah itu pada Terminal 1 isi IP Target dengan localhost dan IP Target isi dengan 5002 (agar mengarah/mengirim pesan ke IP Target nya yaitu 5002), begitu juga pada Terminal 2 isi IP Target dengan localhost dan IP Target isi dengan 5001 (agar mengarah/mengirim pesan ke IP Target nya yaitu 5001).
+<p align="justify">Program dijalankan pada dua terminal dengan port lokal yang berbeda, yaitu Terminal 1 menggunakan port 5001 dan Terminal 2 menggunakan port 5002. Setelah server pada masing-masing terminal aktif, Terminal 1 diarahkan ke <code>localhost</code> port 5002 sedangkan Terminal 2 diarahkan ke <code>localhost</code> port 5001 agar keduanya saling terhubung sebagai peer. Pada percobaan pertama Terminal 1 mengirim pesan dan Terminal 2 menampilkannya, lalu pada percobaan kedua Terminal 2 mengirim balasan dan Terminal 1 menerimanya. Kemunculan alamat peer <code>('127.0.0.1', ...)</code> dan pesan <code>[Peer]</code> pada kedua terminal membuktikan komunikasi TCP dua arah berhasil dilakukan secara langsung antar node.</p>
 
-**_Mengirim Pesan dari Port 5001 ke Port 5002_**
+<p align="center"><strong><em>Mengirim Pesan dari Port 5001 ke Port 5002</em></strong></p>
 
-_Pada Terminal 1:_
+<p align="center">
+  <img src="images/02_Kirim pesan dari port 5001 ke port 5002.png" width="700" alt="Pengiriman pesan dari port 5001 ke port 5002 pada Terminal 1">
+</p>
+<p align="center"><em>Gambar 2. Pengiriman pesan dari port 5001 ke port 5002 pada Terminal 1</em></p>
 
-<img src="images/02_Kirim pesan dari port 5001 ke port 5002.png" width="700">
+<p align="center">
+  <img src="images/03_Hasil pesan dari port 5001 ke port 5002.png" width="700" alt="Pesan dari port 5001 ke port 5002 yang diterima pada Terminal 2">
+</p>
+<p align="center"><em>Gambar 3. Pesan dari port 5001 ke port 5002 yang diterima pada Terminal 2</em></p>
 
-_Pada Terminal 2:_
+<p align="center"><strong><em>Mengirim Pesan dari Port 5002 ke Port 5001</em></strong></p>
 
-<img src="images/03_Hasil pesan dari port 5001 ke port 5002.png" width="700">
+<p align="center">
+  <img src="images/04_Kirim pesan dari port 5002 ke port 5001.png" width="700" alt="Pengiriman pesan dari port 5002 ke port 5001 pada Terminal 2">
+</p>
+<p align="center"><em>Gambar 4. Pengiriman pesan dari port 5002 ke port 5001 pada Terminal 2</em></p>
 
-**_Mengirim Pesan dari Port 5002 ke Port 5001_**
-
-_Pada Terminal 2:_
-
-<img src="images/04_Kirim pesan dari port 5002 ke port 5001.png" width="700">
-
-_Pada Terminal 1:_
-
-<img src="images/05_Hasil pesan dari port 5002 ke port 5001.png" width="700">
+<p align="center">
+  <img src="images/05_Hasil pesan dari port 5002 ke port 5001.png" width="700" alt="Pesan dari port 5002 ke port 5001 yang diterima pada Terminal 1">
+</p>
+<p align="center"><em>Gambar 5. Pesan dari port 5002 ke port 5001 yang diterima pada Terminal 1</em></p>
 
 ---
 
 ### 2. Jelaskan bagian dalam program tersebut!
 
-Membuka port yang akan menerima dan mengirim pesan
+<p align="justify">Membuka port yang akan menerima dan mengirim pesan</p>
 
 #### Pembahasan
 
-**file: simple_chat.py**
+<p align="justify"><strong>file: simple_chat.py</strong></p>
 
 ```python
 # Membuka port untuk menerima pesan (di dalam fungsi terima_pesan)
@@ -149,15 +170,15 @@ client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 client_socket.connect((ip_tujuan, port_tujuan))
 ```
 
-Program menggunakan protokol TCP (socket.SOCK_STREAM) di atas IPv4 (socket.AF_INET) untuk membuka jalur komunikasi. Pada sisi server, perintah bind(('0.0.0.0', port_saya)) mengikat socket ke seluruh alamat IP lokal pada nomor port yang dipilih, lalu listen(1) mengaktifkan port tersebut agar siap menerima koneksi masuk. Pada sisi client, connect((ip_tujuan, port_tujuan)) membuka koneksi keluar ke IP dan port server milik peer tujuan sehingga kedua node bisa saling terhubung secara langsung.
+<p align="justify">Program menggunakan protokol TCP (<code>socket.SOCK_STREAM</code>) di atas IPv4 (<code>socket.AF_INET</code>) untuk membuka jalur komunikasi. Pada sisi server, <code>bind(('0.0.0.0', port_saya))</code> mengikat socket ke seluruh alamat IP lokal pada port yang dipilih, lalu <code>listen(1)</code> mengaktifkan port tersebut agar siap menerima koneksi masuk. Pada sisi client, <code>connect((ip_tujuan, port_tujuan))</code> membuka koneksi keluar ke IP dan port server milik peer tujuan sehingga kedua node dapat saling terhubung secara langsung.</p>
 
 ---
 
-Menerima pesan
+<p align="justify">Menerima pesan</p>
 
 #### Pembahasan
 
-**file: simple_chat.py**
+<p align="justify"><strong>file: simple_chat.py</strong></p>
 
 ```python
 # Menerima Pesan (di dalam fungsi terima_pesan)
@@ -170,11 +191,11 @@ while True:
     print(f"\n[Peer]: {data.decode('utf-8')}")
 ```
 
-Bagian penerimaan pesan dijalankan di dalam fungsi terima_pesan() yang dipanggil menggunakan thread terpisah (threading.Thread) supaya tidak mengganggu proses mengetik pesan. Perintah server_socket.accept() bertugas menunggu dan menerima koneksi dari peer lain. Setelah terhubung, koneksi.recv(1024) membaca data yang masuk hingga ukuran 1024 byte dalam satu kali penerimaan. Data byte tersebut kemudian diubah kembali menjadi teks menggunakan decode('utf-8') untuk ditampilkan ke layar, dan perulangan berhenti jika data kosong yang menandakan peer telah memutus koneksi.
+<p align="justify">Bagian penerimaan pesan dijalankan di dalam fungsi <code>terima_pesan()</code> yang dipanggil menggunakan thread terpisah (<code>threading.Thread</code>) supaya tidak mengganggu proses mengetik pesan. Perintah <code>server_socket.accept()</code> menunggu dan menerima koneksi dari peer lain, kemudian <code>koneksi.recv(1024)</code> membaca data yang masuk hingga ukuran 1024 byte. Data byte tersebut diubah kembali menjadi teks menggunakan <code>decode('utf-8')</code> untuk ditampilkan ke layar. Perulangan berhenti ketika data kosong karena peer telah memutus koneksi.</p>
 
 ---
 
-Mengirim pesan
+<p align="justify">Mengirim pesan</p>
 
 #### Pembahasan
 
@@ -187,13 +208,13 @@ while True:
     client_socket.sendall(pesan.encode('utf-8'))
 ```
 
-Bagian pengiriman pesan dijalankan di dalam fungsi kirim_pesan() pada alur utama program. Perintah input() mengambil teks pesan yang diketik pengguna melalui terminal. Jika pengguna mengetik 'keluar', perulangan dihentikan dan socket akan ditutup pada blok finally. Jika bukan 'keluar', teks diubah ke format byte dengan encode('utf-8') agar bisa melewati jaringan, lalu dikirim seluruhnya ke peer tujuan menggunakan client_socket.sendall(...).
+<p align="justify">Bagian pengiriman pesan dijalankan di dalam fungsi <code>kirim_pesan()</code> pada alur utama program. Perintah <code>input()</code> mengambil teks pesan yang diketik pengguna melalui terminal, sedangkan <code>pesan.lower() == 'keluar'</code> menjadi kondisi untuk menghentikan perulangan. Jika bukan <code>keluar</code>, teks diubah ke format byte dengan <code>encode('utf-8')</code> agar dapat melewati jaringan, lalu dikirim seluruhnya ke peer tujuan menggunakan <code>client_socket.sendall(...)</code>. Setelah perulangan selesai, blok <code>finally</code> menutup socket agar koneksi dibersihkan.</p>
 
 ---
 
 ### 2. DHT (Distributed Hash Table)
 
-DHT merupakan mekanisme yang biasanya digunakan oleh teknologi P2P untuk pencarian data tanpa adanya server yang menyimpan semua data. Jika pernah menggunakan Bittorents, DHT merupakan salah satu komponen untuk pencarian dan koneksi ke node lainnya untuk keperluan mengambil file. Berikut adalah simulasi DHT menggunakan Python.
+<p align="justify">DHT merupakan mekanisme yang biasanya digunakan oleh teknologi P2P untuk pencarian data tanpa adanya server yang menyimpan semua data. Jika pernah menggunakan Bittorents, DHT merupakan salah satu komponen untuk pencarian dan koneksi ke node lainnya untuk keperluan mengambil file. Berikut adalah simulasi DHT menggunakan Python.</p>
 
 ```python
 import hashlib
@@ -264,9 +285,14 @@ if __name__ == "__main__":
     dht.cari_data("praktikum.py")
 ```
 
-<img src="images/06_File dht.png" width="700">
+<p align="center">
+  <img src="images/06_File dht.png" width="700" alt="Kode program dht.py">
+</p>
+<p align="center"><em>Gambar 6. Kode program dht.py</em></p>
 
 #### Pembahasan
+
+<p align="justify">Program <code>dht.py</code> menyimulasikan penyimpanan dan pencarian data terdistribusi pada jaringan P2P menggunakan fakta bahwa nama node dan nama file di-hash ke ruang ID yang sama. Fungsi <code>hitung_hash_8bit()</code> mengambil dua karakter heksadesimal terakhir dari hash SHA-1 sehingga menghasilkan ID 0 sampai 255, lalu <code>NodeP2P</code> menyimpan nama, ID, dan <code>penyimpanan_lokal</code> milik setiap node. Kelas <code>LingkaranDHT</code> mengurutkan node berdasarkan ID untuk membentuk ring, kemudian <code>cari_node_terdekat()</code> memilih node penerus pertama dengan <code>id &gt;= key_data</code> atau kembali ke node pertama jika key melewati node terbesar. Melalui <code>simpan_data()</code> dan <code>cari_data()</code>, program menunjukkan bahwa routing DHT dapat menentukan node tujuan hanya dari hash nama file tanpa perlu memeriksa seluruh node.</p>
 
 ---
 
@@ -274,11 +300,18 @@ if __name__ == "__main__":
 
 ### 1. Menjalankan Program!
 
+#### Pembahasan
+
 ```bash
 python3 dht.py
 ```
 
-<img src="images/07_Menjalankan dht.png" width="700">
+<p align="center">
+  <img src="images/07_Menjalankan dht.png" width="700" alt="Hasil menjalankan program dht.py">
+</p>
+<p align="center"><em>Gambar 7. Hasil menjalankan program dht.py</em></p>
+
+<p align="justify">Program dijalankan dengan perintah <code>python3 dht.py</code> dan menghasilkan ID Node A sebesar 129, Node B sebesar 217, dan Node C sebesar 92. Urutan ring menjadi Node C (92), Node A (129), lalu Node B (217) karena daftar node diurutkan menaik berdasarkan ID. File <code>tugas_jaringan.pdf</code> (key 115) dan <code>foto_makrab.jpg</code> (key 124) disimpan pada Node A, sedangkan <code>source_code.py</code> (key 159) disimpan pada Node B. Pencarian <code>praktikum.py</code> dengan key 68 diarahkan ke Node C karena key lebih kecil dari ID terkecil sehingga ring berputar kembali, dan hasilnya <code>[GAGAL]</code> karena data tersebut memang tidak pernah disimpan.</p>
 
 ---
 
@@ -286,7 +319,7 @@ python3 dht.py
 
 #### Pembahasan
 
-Program dht.py mensimulasikan cara kerja Distributed Hash Table (DHT) pada jaringan P2P tanpa server pusat untuk menyimpan dan mencari data. Program membuat tiga node (Node A, Node B, Node C), lalu mengubah nama masing-masing node menjadi ID unik menggunakan hash SHA-1 8-bit (rentang nilai 0 sampai 255) dan mengurutkannya dalam struktur lingkaran (ring). Saat file disimpan, nama file ikut di-hash menjadi key_data, lalu diarahkan ke node dengan ID terdekat yang lebih besar atau sama dengan key_data (jika tidak ada, memutar balik ke node ID terkecil). Saat proses pencarian dijalankan, program menghitung ulang hash nama file yang dicari, langsung menuju ke node yang bertanggung jawab atas ID tersebut, dan mengecek apakah file tersedia di penyimpanan lokal node itu.
+<p align="justify">Program <code>dht.py</code> mensimulasikan cara kerja Distributed Hash Table pada jaringan P2P tanpa server pusat untuk menyimpan dan mencari data. Program membuat tiga node (Node A, Node B, Node C), mengubah nama masing-masing node menjadi ID unik menggunakan hash SHA-1 8-bit pada rentang 0 sampai 255, lalu mengurutkannya dalam struktur ring. Saat file disimpan, nama file ikut di-hash menjadi <code>key_data</code> dan diarahkan ke node dengan ID terdekat yang lebih besar atau sama dengan key tersebut, atau memutar balik ke node ID terkecil jika tidak ada. Saat pencarian dijalankan, program menghitung ulang hash nama file, menuju node yang bertanggung jawab atas ID tersebut, lalu memeriksa apakah file tersedia di <code>penyimpanan_lokal</code> node itu.</p>
 
 ---
 
@@ -294,45 +327,57 @@ Program dht.py mensimulasikan cara kerja Distributed Hash Table (DHT) pada jarin
 
 #### Pembahasan
 
-Pada jaringan P2P dengan DHT, tidak ada server pusat yang mencatat di mana semua file disimpan. Setiap node dan setiap file berada di dalam ruang ID yang sama karena sama-sama dihitung menggunakan fungsi hash (hitung_hash_8bit). Dengan aturan penempatan yang konsisten (consistent hashing sederhana), setiap node mana pun di dalam jaringan bisa langsung menghitung key_data dari nama file yang dicari dan menebak dengan pasti node mana yang seharusnya menyimpan data tersebut tanpa perlu bertanya ke semua node satu per satu.
-
-Proses pencarian data pada DHT dimulai dengan memasukkan nama_file yang ingin dicari serta menyiapkan daftar_node yang sudah diurutkan menaik berdasarkan node.id. Setelah itu, sistem menghitung nilai hash dari nama_file menggunakan fungsi hitung_hash_8bit berbasis SHA-1 dengan mengambil dua karakter heksadesimal terakhir lalu mengubahnya ke bentuk desimal untuk menghasilkan key_data. Selanjutnya, proses routing dilakukan dengan menelusuri setiap node di dalam daftar_node dari ID terkecil ke terbesar. Node pertama yang memiliki node.id lebih besar atau sama dengan key_data langsung ditetapkan sebagai node_target dan penelusuran dihentikan. Jika nilai key_data melampaui ID node terbesar sehingga tidak ada node yang memenuhi syarat tersebut, sistem akan memutar balik dan memilih node pertama (daftar_node[0]) sebagai node_target. Permintaan pencarian kemudian diarahkan ke penyimpanan lokal node_target. Apabila key_data ditemukan di dalam penyimpanan_lokal, sistem menampilkan status [SUKSES] beserta isi kontennya, sedangkan jika tidak ditemukan, sistem menampilkan status [GAGAL] yang menandakan data tidak ada di jaringan, lalu proses selesai.
+<p align="justify">Pada jaringan P2P dengan DHT, setiap node dan setiap file dipetakan ke ruang ID yang sama menggunakan fungsi hash sehingga node mana pun dapat menghitung sendiri lokasi data tanpa indeks terpusat. Algoritma pencariannya adalah: (1) hitung <code>key_data = hitung_hash_8bit(nama_file)</code> menggunakan SHA-1 dua digit heksadesimal terakhir; (2) gunakan <code>daftar_node</code> yang sudah diurutkan menaik berdasarkan <code>node.id</code>; (3) telusuri node dari ID terkecil dan pilih node pertama yang memenuhi <code>node.id &gt;= key_data</code> sebagai <code>node_target</code>; (4) jika tidak ada node yang memenuhi, putar balik dan pilih <code>daftar_node[0]</code>; (5) arahkan permintaan ke <code>penyimpanan_lokal</code> milik <code>node_target</code>, lalu tampilkan <code>[SUKSES]</code> beserta konten jika <code>key_data</code> ditemukan atau <code>[GAGAL]</code> jika tidak. Karena penempatan dan pencarian memakai aturan hash yang sama, permintaan dapat langsung diarahkan ke node yang tepat tanpa harus menanyakan semua node satu per satu.</p>
 
 ---
 
 ### 3. Torrent
 
-Torrent adalah teknologi berbagi file peer-to-peer (P2P) yang memungkinkan
-pengguna mengunduh dan mengunggah file langsung antar perangkat tanpa melalui server pusat. Teknologi ini biasanya digunakan untuk mendistribusikan file berukuran sangat besar secara cepat dan efisien. Salah satu resources di Web yang menyediakan torrent untuk berbagai ISO dari Linux dan / atau berbagai sistem operasi bebas serta software bebas lainnya adalah https://fosstorrents.com/.
+<p align="justify">Torrent adalah teknologi berbagi file peer-to-peer (P2P) yang memungkinkan pengguna mengunduh dan mengunggah file langsung antar perangkat tanpa melalui server pusat. Teknologi ini biasanya digunakan untuk mendistribusikan file berukuran sangat besar secara cepat dan efisien. Salah satu resources di Web yang menyediakan torrent untuk berbagai ISO dari Linux dan / atau berbagai sistem operasi bebas serta software bebas lainnya adalah https://fosstorrents.com/.</p>
 
-<img src="images/08_Web berbagai ISO.png" width="700">
-
-#### Pembahasan
-
----
-
-Karena pada praktikum ini dilakukan menggunakan operasi sistem Linux Mint, maka install file .torrent nya khusus Linux Mint Cinnamon
-
-<img src="images/09_Install file torrent khusus linux mint.png" width="700">
+<p align="center">
+  <img src="images/08_Web berbagai ISO.png" width="700" alt="Halaman FOSS Torrents yang menyediakan torrent berbagai ISO Linux">
+</p>
+<p align="center"><em>Gambar 8. Halaman FOSS Torrents yang menyediakan torrent berbagai ISO Linux</em></p>
 
 #### Pembahasan
 
+<p align="justify">Torrent bekerja dengan mendistribusikan file langsung antar peer melalui metadata yang tersimpan dalam file <code>.torrent</code>, bukan melalui satu server pusat. Pada praktikum ini halaman FOSS Torrents ditampilkan sebagai sumber file torrent resmi untuk berbagai distribusi Linux, termasuk Linux Mint. Halaman tersebut menunjukkan bahwa setiap distribusi memiliki tombol unduh torrent yang nantinya menghasilkan file <code>.torrent</code> berisi alamat tracker dan informasi file. Dengan memahami metadata tersebut, client torrent dapat menemukan peer lain dan memverifikasi potongan file yang diunduh.</p>
+
 ---
 
-Kemudian pindahkan file .torrent ke direktori kerja dan cek isi nya:
+<p align="justify">Karena pada praktikum ini dilakukan menggunakan operasi sistem Linux Mint, maka install file .torrent nya khusus Linux Mint Cinnamon</p>
+
+<p align="center">
+  <img src="images/09_Install file torrent khusus linux mint.png" width="700" alt="Halaman unduh torrent Linux Mint 22.3 Cinnamon">
+</p>
+<p align="center"><em>Gambar 9. Halaman unduh torrent Linux Mint 22.3 Cinnamon</em></p>
+
+#### Pembahasan
+
+<p align="justify">Karena sistem operasi yang digunakan adalah Linux Mint, file torrent yang dipilih adalah Linux Mint 22.3 Cinnamon (Zena) untuk arsitektur amd64 dengan ukuran sekitar 2.9 GiB. Halaman FOSS Torrents menampilkan bahwa torrent tersebut merupakan torrent resmi yang dibuat oleh Linux Mint dan menyediakan tombol <code>torrent</code> untuk mengunduhnya. File <code>.torrent</code> hasil unduhan inilah yang selanjutnya diletakkan di direktori kerja untuk dianalisis metadatanya menggunakan program Python.</p>
+
+---
+
+<p align="justify">Kemudian pindahkan file .torrent ke direktori kerja dan cek isi nya:</p>
 
 ```bash
 mv ~/Downloads/*.torrent ~/Desktop/prak-dis-dec/12/
 ls -la ~/Desktop/prak-dis-dec/12/
 ```
 
-<img src="images/10_Pindahkan file torrent dan cek isi.png" width="700">
+<p align="center">
+  <img src="images/10_Pindahkan file torrent dan cek isi.png" width="700" alt="Memindahkan file torrent dan mengecek isi direktori kerja">
+</p>
+<p align="center"><em>Gambar 10. Memindahkan file torrent dan mengecek isi direktori kerja</em></p>
 
 #### Pembahasan
 
+<p align="justify">Perintah <code>mv ~/Downloads/*.torrent ~/Desktop/prak-dis-dec/12/</code> memindahkan file torrent hasil unduhan dari folder <code>Downloads</code> ke direktori kerja praktikum. Perintah <code>ls -la</code> kemudian menampilkan isi direktori tersebut, termasuk file <code>linuxmint-22.3-cinnamon-64bit.iso.torrent</code> berukuran 29757 byte. Keberadaan file ini memastikan program <code>read_torrent.py</code> dapat membuka file torrent menggunakan path relatif di direktori yang sama.</p>
+
 ---
 
-Kemudian buat file read_torrent.py
+<p align="justify">Kemudian buat file read_torrent.py</p>
 
 ```python
 import bcoding
@@ -367,9 +412,14 @@ if __name__ == "__main__":
     baca_metadata_torrent("linuxmint-22.3-cinnamon-64bit.iso.torrent")
 ```
 
-<img src="images/11_File read torrent.png" width="700">
+<p align="center">
+  <img src="images/11_File read torrent.png" width="700" alt="Kode program read_torrent.py versi awal">
+</p>
+<p align="center"><em>Gambar 11. Kode program read_torrent.py versi awal</em></p>
 
 #### Pembahasan
+
+<p align="justify">Program <code>read_torrent.py</code> dibuat untuk membuka file <code>.torrent</code> dalam mode biner lalu mengubah isinya dari format bencoding menjadi dictionary Python menggunakan <code>bcoding.bdecode(f)</code>. Program mengambil alamat tracker dari kunci <code>announce</code> dan objek <code>info</code> untuk menampilkan nama file, ukuran file, serta ukuran piece. Bagian <code>info</code> kemudian di-bencode ulang dengan <code>bcoding.bencode(info)</code> dan di-hash menggunakan SHA-1 untuk menghasilkan info hash sebagai identitas unik torrent. Jumlah piece dihitung dengan <code>len(info.get('pieces')) // 20</code> karena setiap hash piece di dalam field <code>pieces</code> berukuran 20 byte, dan blok <code>try-except</code> disediakan untuk menangani file yang tidak ditemukan atau kesalahan pembacaan.</p>
 
 ---
 
@@ -379,16 +429,17 @@ if __name__ == "__main__":
 
 #### Pembahasan
 
-Untuk menjalankan dapat menggunakan perintah berikut:
-
 ```bash
 source ~/venv-modul12/bin/activate
 python3 read_torrent.py
 ```
 
-<img src="images/12_Menjalankan file torrent.png" width="700">
+<p align="center">
+  <img src="images/12_Menjalankan file torrent.png" width="700" alt="Hasil menjalankan read_torrent.py versi awal">
+</p>
+<p align="center"><em>Gambar 12. Hasil menjalankan read_torrent.py versi awal</em></p>
 
-Setelah dijalankan, program membaca file linuxmint-22.3-cinnamon-64bit.iso.torrent dan menampilkan metadata penting berupa URL tracker, nama file ISO, ukuran file, ukuran per potongan (piece length), nilai info hash SHA-1, serta total potongan (pieces).
+<p align="justify">Program dijalankan di dalam virtual environment <code>venv-modul12</code> menggunakan perintah <code>source ~/venv-modul12/bin/activate</code> agar pustaka <code>bcoding</code> tersedia, kemudian dijalankan dengan <code>python3 read_torrent.py</code>. Hasilnya program menampilkan tracker URL <code>udp://tracker.opentrackr.org:1337/announce</code>, nama file <code>linuxmint-22.3-cinnamon-64bit.iso</code>, ukuran file 3091660800 bytes, dan ukuran piece 2097152 bytes. Nilai info hash yang dihasilkan adalah <code>2fee37827d0b6dc81372a7affcd1e3dcb4110e64</code> dengan total 1475 potongan. Angka 1475 sesuai dengan perhitungan panjang field <code>pieces</code> dibagi 20 dan perkiraan jumlah piece yang diperlukan untuk file berukuran sekitar 3,09 GB.</p>
 
 ---
 
@@ -396,17 +447,7 @@ Setelah dijalankan, program membaca file linuxmint-22.3-cinnamon-64bit.iso.torre
 
 #### Pembahasan
 
-File .torrent tidak menyimpan isi file ISO secara langsung, melainkan menyimpan metadata yang di-encode menggunakan format bencoding. Saat program read_torrent.py dijalankan, setiap baris output dihasilkan melalui proses berikut:
-
-- bcoding.bdecode(f) membaca isi file .torrent dalam mode biner ('rb') lalu mengubahnya dari format bencoding menjadi struktur dictionary Python agar setiap atribut bisa diakses dengan mudah.
-
-- [TRACKER URL] diambil dari kunci 'announce' yang berisi alamat server tracker. Server inilah yang nantinya digunakan oleh client untuk mencari daftar seed dan leech yang membagikan file tersebut.
-
-- [NAMA FILE], [UKURAN FILE], dan [UKURAN PIECE] diambil dari dictionary 'info' yang masing-masing merujuk pada kunci 'name', 'length', dan 'piece length'. Ukuran total file dan ukuran setiap potongan (piece) ditampilkan dalam satuan byte.
-
-- [INFO HASH] dihitung dengan melakukan encode ulang bagian 'info' menggunakan bcoding.bencode(info), lalu di-hash memakai algoritma hashlib.sha1(...) dalam format heksadesimal. Nilai ini berfungsi sebagai identitas unik file di dalam jaringan BitTorrent.
-
-- [TOTAL PIECES] diperoleh dari len(info.get('pieces')) // 20. Angka 20 dipakai karena setiap potongan file memiliki satu hash SHA-1 berukuran 20 byte di dalam field 'pieces', sehingga panjang total byte dibagi 20 menghasilkan jumlah potongan file sebenarnya.
+<p align="justify">File <code>.torrent</code> tidak menyimpan isi file ISO secara langsung, melainkan metadata yang di-encode menggunakan format bencoding sehingga <code>bcoding.bdecode(f)</code> mengubahnya menjadi dictionary Python. Nilai <code>[TRACKER URL]</code> diambil dari kunci <code>announce</code>, sedangkan <code>[NAMA FILE]</code>, <code>[UKURAN FILE]</code>, dan <code>[UKURAN PIECE]</code> diambil dari dictionary <code>info</code> pada kunci <code>name</code>, <code>length</code>, dan <code>piece length</code> yang ditampilkan dalam satuan byte. Nilai <code>[INFO HASH]</code> dihasilkan dengan meng-encode ulang bagian <code>info</code> menggunakan <code>bcoding.bencode(info)</code> lalu menghashnya dengan <code>hashlib.sha1(...)</code> dalam format heksadesimal sebagai identitas unik file di jaringan BitTorrent. Nilai <code>[TOTAL PIECES]</code> diperoleh dari <code>len(info.get('pieces')) // 20</code> karena field <code>pieces</code> menyimpan satu hash SHA-1 berukuran 20 byte untuk setiap potongan file. Dengan demikian seluruh baris output merupakan hasil pembacaan langsung dari metadata torrent, bukan hasil pengunduhan file ISO.</p>
 
 ---
 
@@ -414,9 +455,9 @@ File .torrent tidak menyimpan isi file ISO secara langsung, melainkan menyimpan 
 
 #### Pembahasan
 
-Agar nama file .torrent tidak perlu ditulis permanen (hardcoded) di dalam kode, kita bisa menambahkan modul bawaan Python sys dan membaca argumen baris perintah melalui sys.argv[1].
+<p align="justify">Agar nama file <code>.torrent</code> tidak perlu ditulis permanen (hardcoded) di dalam kode, program ditambahkan modul bawaan Python <code>sys</code> dan membaca argumen baris perintah melalui <code>sys.argv[1]</code>. Pada blok utama program diperiksa <code>len(sys.argv) &lt; 2</code>; jika argumen tidak tersedia, program menampilkan cara penggunaan, sedangkan jika tersedia, argumen pertama langsung dikirim ke fungsi <code>baca_metadata_torrent()</code>. Perubahan ini membuat program dapat menganalisis file torrent lain hanya dengan mengganti argumen saat menjalankan perintah tanpa mengubah kode sumber.</p>
 
-```bash
+```python
 import sys
 import bcoding
 import hashlib
@@ -453,26 +494,56 @@ if __name__ == "__main__":
         baca_metadata_torrent(sys.argv[1])
 ```
 
-<img src="images/13_Update file read torrent.png" width="700">
+<p align="center">
+  <img src="images/13_Update file read torrent.png" width="700" alt="Kode program read_torrent.py setelah diperbarui dengan argumen">
+</p>
+<p align="center"><em>Gambar 13. Kode program read_torrent.py setelah diperbarui dengan argumen</em></p>
 
 #### Pembahasan
 
+<p align="justify">Tangkapan layar file <code>read_torrent.py</code> yang diperbarui menunjukkan tambahan <code>import sys</code> serta pemeriksaan jumlah argumen pada blok <code>if __name__ == "__main__"</code>. Program kini memeriksa <code>len(sys.argv) &lt; 2</code> untuk menampilkan pesan cara penggunaan jika nama file tidak diberikan, dan memanggil <code>baca_metadata_torrent(sys.argv[1])</code> jika argumen tersedia. Nama file torrent yang sebelumnya ditulis langsung di dalam kode diganti dengan nilai argumen sehingga fungsi <code>baca_metadata_torrent()</code> tetap sama dan hanya sumber path-nya yang berubah. Perubahan ini menjadikan program lebih fleksibel untuk membaca metadata file <code>.torrent</code> apa pun.</p>
+
 ---
 
-Kemudian dijalankan dengan menggunakan perintah
+<p align="justify">Kemudian dijalankan dengan menggunakan perintah</p>
 
 ```bash
 python3 read_torrent.py linuxmint-22.3-cinnamon-64bit.iso.torrent
 ```
 
-<img src="images/14_Menjalankan file torrent update.png" width="700">
+<p align="center">
+  <img src="images/14_Menjalankan file torrent update.png" width="700" alt="Hasil menjalankan read_torrent.py dengan argumen nama file">
+</p>
+<p align="center"><em>Gambar 14. Hasil menjalankan read_torrent.py dengan argumen nama file</em></p>
 
 #### Pembahasan
+
+<p align="justify">Program versi baru dijalankan di dalam virtual environment <code>venv-modul12</code> dengan menyertakan nama file <code>linuxmint-22.3-cinnamon-64bit.iso.torrent</code> sebagai argumen setelah <code>read_torrent.py</code>. Argumen tersebut diterima oleh <code>sys.argv[1]</code> dan diteruskan ke fungsi <code>baca_metadata_torrent()</code> sehingga judul analisis menampilkan nama file yang sama. Output yang muncul tetap sama dengan percobaan sebelumnya, yaitu tracker URL, nama file ISO, ukuran file 3091660800 bytes, ukuran piece 2097152 bytes, info hash <code>2fee37827d0b6dc81372a7affcd1e3dcb4110e64</code>, dan total 1475 potongan. Hasil ini membuktikan bahwa parameter nama file dari baris perintah berhasil digunakan tanpa perlu mengubah isi kode program.</p>
 
 ---
 
 ## 📝 Kesimpulan
 
+<p align="justify">Praktikum Minggu 12 membahas teknologi Peer-to-Peer melalui tiga aktivitas utama, yaitu komunikasi chat antar node dengan socket TCP, simulasi Distributed Hash Table, dan pembacaan metadata file <code>.torrent</code>. Program <code>simple_chat.py</code> menunjukkan bahwa setiap node dapat berperan sebagai client sekaligus server dengan memanfaatkan <code>socket</code>, <code>threading</code>, serta mekanisme <code>bind</code>, <code>listen</code>, <code>accept</code>, <code>connect</code>, <code>sendall</code>, dan <code>recv</code>. Simulasi <code>dht.py</code> memperlihatkan cara consistent hashing pada ring DHT memetakan nama node dan nama file ke ruang ID yang sama sehingga pencarian data dapat diarahkan langsung ke node yang bertanggung jawab. Program <code>read_torrent.py</code> menunjukkan bahwa file <code>.torrent</code> berisi metadata bencoding yang dapat diuraikan untuk memperoleh tracker URL, informasi file, info hash SHA-1, dan jumlah piece, serta dapat dibuat fleksibel dengan memanfaatkan <code>sys.argv</code>. Secara keseluruhan praktikum ini memperkuat pemahaman tentang arsitektur terdesentralisasi, routing data, dan verifikasi integritas file pada sistem P2P.</p>
+
 ---
 
 ## 🗒️ Referensi
+
+<p align="justify">Cohen, B. (2008). <em>BEP 3: The BitTorrent protocol specification</em>. BitTorrent.org. https://www.bittorrent.org/beps/bep_0003.html</p>
+
+<p align="justify">FOSS Torrents. (n.d.). <em>Linux Mint downloads</em>. https://fosstorrents.com/distributions/linux-mint/</p>
+
+<p align="justify">Maymounkov, P., &amp; Mazières, D. (2002). Kademlia: A peer-to-peer information system based on the XOR metric. In P. Druschel, F. Kaashoek, &amp; A. Rowstron (Eds.), <em>Peer-to-Peer Systems (IPTPS 2002)</em> (pp. 53–65). Springer. https://doi.org/10.1007/3-540-45748-8_5</p>
+
+<p align="justify">Python Software Foundation. (n.d.-a). <em>hashlib — Secure hashes and message digests</em>. Python 3 documentation. https://docs.python.org/3/library/hashlib.html</p>
+
+<p align="justify">Python Software Foundation. (n.d.-b). <em>socket — Low-level networking interface</em>. Python 3 documentation. https://docs.python.org/3/library/socket.html</p>
+
+<p align="justify">Python Software Foundation. (n.d.-c). <em>sys — System-specific parameters and functions</em>. Python 3 documentation. https://docs.python.org/3/library/sys.html</p>
+
+<p align="justify">Python Software Foundation. (n.d.-d). <em>threading — Thread-based parallelism</em>. Python 3 documentation. https://docs.python.org/3/library/threading.html</p>
+
+<p align="justify">Stoica, I., Morris, R., Karger, D., Kaashoek, M. F., &amp; Balakrishnan, H. (2001). Chord: A scalable peer-to-peer lookup service for internet applications. <em>ACM SIGCOMM Computer Communication Review, 31</em>(4), 149–160. https://doi.org/10.1145/964723.383071</p>
+
+<p align="justify">van Steen, M., &amp; Tanenbaum, A. S. (2023). <em>Distributed systems</em> (4th ed.). https://www.distributed-systems.net/index.php/books/ds4/</p>
