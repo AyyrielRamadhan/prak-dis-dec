@@ -42,7 +42,7 @@ Selamat datang di repository praktikum mata kuliah Sistem Terdistribusi dan Terd
 |   10   | Data Terdistribusi                                  | ✅ Selesai | [Link Repository](https://github.com/AyyrielRamadhan/prak-dis-dec/tree/main/10) |
 |   11   | Sistem Terdesentralisasi, Blockchain dan Web 3.0    | ✅ Selesai | [Link Repository](https://github.com/AyyrielRamadhan/prak-dis-dec/tree/main/11) |
 |   12   | Teknologi P2P (Peer-to-Peer)                        | ✅ Selesai | [Link Repository](https://github.com/AyyrielRamadhan/prak-dis-dec/tree/main/12) |
-|   13   | -                                                   |  ⬜ Belum  | -                                                                               |
+|   13   | Konsensus pada Blockchain                           | ✅ Selesai | [Link Repository](https://github.com/AyyrielRamadhan/prak-dis-dec/tree/main/13) |
 |   14   | -                                                   |  ⬜ Belum  | -                                                                               |
 
 ---
@@ -63,7 +63,7 @@ prak-dis-dec/
 ├── 10/                  # ✅ Laporan & Kode Praktikum Minggu ke-10 (Data Terdistribusi)
 ├── 11/                  # ✅ Laporan & Kode Praktikum Minggu ke-11 (Sistem Terdesentralisasi, Blockchain dan Web 3.0)
 ├── 12/                  # ✅ Laporan & Kode Praktikum Minggu ke-12 (Teknologi P2P / Peer-to-Peer)
-├── 13/                  # ⬜ Laporan & Kode Praktikum Minggu ke-13
+├── 13/                  # ✅ Laporan & Kode Praktikum Minggu ke-13 (Konsensus pada Blockchain)
 └── 14/                  # ⬜ Laporan & Kode Praktikum Minggu ke-14
 ```
 
